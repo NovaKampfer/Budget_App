@@ -73,6 +73,29 @@ jobs:
           key: buildozer-sdk-${{ runner.os }}-${{ hashFiles('android/buildozer.spec') }}
           restore-keys: buildozer-sdk-${{ runner.os }}-
 
+      # Buildozer installs the newest Android build-tools it can find. Since
+      # Google published build-tools 38.0.0-rc1 it asks sdkmanager for
+      # "38.0.0rc1" (dash dropped), which doesn't exist, so a fresh SDK ends up
+      # with no build-tools and the build stops with "Aidl not found".
+      # With a stable version installed first, that failed upgrade is harmless.
+      # Only runs when the SDK isn't cached; it unpacks the same command-line
+      # tools Buildozer would download, where Buildozer looks for them.
+      - name: Pre-install Android build-tools
+        run: |
+          sdk="$HOME/.buildozer/android/platform/android-sdk"
+          if [ -n "$(ls -A "$sdk/build-tools" 2>/dev/null)" ]; then
+            echo "Build-tools already installed: $(ls "$sdk/build-tools" | tr '\n' ' ')"
+            exit 0
+          fi
+          mkdir -p "$sdk"
+          cd "$sdk"
+          curl -fsSLo tools.zip https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip
+          unzip -q -o tools.zip
+          rm tools.zip
+          yes | tools/bin/sdkmanager --sdk_root="$sdk" --licenses > /dev/null || true
+          yes | tools/bin/sdkmanager --sdk_root="$sdk" "build-tools;37.0.0" > /dev/null
+          ls "$sdk/build-tools"
+
       # ------------------------------------------------------------------
       # Signing. Android only installs an update over the app on your phone
       # when both APKs are signed with the SAME key (otherwise you'd have to
