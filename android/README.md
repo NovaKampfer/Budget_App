@@ -113,7 +113,7 @@ Esc acts as the phone's Back button.
 
 ## Tests
 
-39 unit tests for the data layer, money formatting and the sample data. They
+41 unit tests for the data layer, money and file-name formatting, and the sample data. They
 need only Python, not Kivy:
 
 ```bash

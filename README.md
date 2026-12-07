@@ -58,6 +58,14 @@ edit/delete of single occurrences or whole series. See
 ## What's new
 
 **December 2026**
+- Confirm sheets show their whole message. Before, the second sentence was cut
+  off with "…", hiding warnings like "This can't be undone." and "Everything
+  currently in the app is replaced."
+- Restoring a backup names the file you picked instead of showing a raw path
+  like `raw:/storage/emulated/0/…`.
+- APK builds work again: GitHub Actions now installs a stable Android
+  build-tools version first, because Buildozer can't install the new
+  38.0.0-rc1 pre-release and the build stopped with "Aidl not found".
 - Screenshots of the Android app (above).
 - The unit tests now run with a plain `python -m unittest` from `android/`
   (before, that command found no tests).
@@ -104,8 +112,8 @@ environment and installs Kivy and KivyMD.
 
 ## Tests
 
-39 unit tests cover the Android app's data layer (balances, recurring rules,
-profiles, backup/restore), money formatting and the sample data. They need only
+41 unit tests cover the Android app's data layer (balances, recurring rules,
+profiles, backup/restore), money and file-name formatting, and the sample data. They need only
 Python 3.9+, not Kivy:
 
 ```bash
