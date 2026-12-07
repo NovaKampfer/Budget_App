@@ -112,6 +112,28 @@ def interval_label(every_n, unit) -> str:
     return f"Every {every_n} {unit}s" if every_n != 1 else f"Every {unit}"
 
 
+def file_label(raw) -> str:
+    """
+    A readable file name from what Android reports for a picked file.
+
+    The file picker often gives a document id rather than a name, e.g.
+    'raw:/storage/emulated/0/Download/backup.json' or 'primary:Download/backup.json'.
+    Both become 'backup.json'. A bare id such as 'msf:1234' has no name in it,
+    so it gives ''.
+    """
+    if not raw:
+        return ""
+    name = str(raw).replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
+    name = name.rsplit(":", 1)[-1].strip()
+    return "" if name.isdigit() else name
+
+
+def restore_message(summary: str, file_name: str = "") -> str:
+    """Text of the 'Restore this backup?' sheet: what's in the file, then the warning."""
+    source = f"From {file_name}. " if file_name else ""
+    return f"{summary}.\n{source}Everything currently in the app is replaced."
+
+
 def backup_json(data: dict) -> str:
     """
     Backup data as JSON, one record per line: still valid JSON, but small and

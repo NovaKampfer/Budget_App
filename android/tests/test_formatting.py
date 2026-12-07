@@ -7,7 +7,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from easybudget.formatting import (  # noqa: E402
-    backup_json, compact_amount, format_money, interval_label, parse_amount, parse_signed_amount,
+    backup_json, compact_amount, file_label, format_money, interval_label, parse_amount,
+    parse_signed_amount, restore_message,
 )
 
 
@@ -61,6 +62,27 @@ class TestFormatting(unittest.TestCase):
         self.assertEqual(json.loads(text), data)
         self.assertIn('  {"id": 2, "note": null}', text.splitlines())   # one record per line
         self.assertIn("Café", text)
+
+    def test_file_label(self):
+        # What Android's file picker reports for a picked file -> a readable name.
+        self.assertEqual(file_label("raw:/storage/emulated/0/Download/EasyBudget-backup.json"),
+                         "EasyBudget-backup.json")
+        self.assertEqual(file_label("primary:Download/EasyBudget-backup.json"),
+                         "EasyBudget-backup.json")
+        self.assertEqual(file_label("EasyBudget-backup 2026-12-07.json"),
+                         "EasyBudget-backup 2026-12-07.json")
+        self.assertEqual(file_label("msf:1234"), "")          # an id, not a name
+        self.assertEqual(file_label(None), "")
+        self.assertEqual(file_label(""), "")
+
+    def test_restore_message(self):
+        summary = "3 profiles · 83 transactions · saved Dec 7, 2026"
+        self.assertEqual(
+            restore_message(summary, "backup.json"),
+            summary + ".\nFrom backup.json. Everything currently in the app is replaced.")
+        self.assertEqual(
+            restore_message(summary, ""),
+            summary + ".\nEverything currently in the app is replaced.")
 
 
 if __name__ == "__main__":

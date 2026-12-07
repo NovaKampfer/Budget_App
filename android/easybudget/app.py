@@ -23,7 +23,7 @@ from .dialogs import (
     AmountSheet, action_sheet, choice_sheet, confirm_sheet, menu_sheet, text_sheet,
 )
 from .files import open_text, save_text
-from .formatting import CURRENCIES, backup_json, format_money, interval_label
+from .formatting import CURRENCIES, backup_json, format_money, interval_label, restore_message
 from .screens import EditScreen, HomeScreen, SettingsScreen, month_bounds, short_date
 from .theme import Palette, palette_values
 from .widgets import Toast
@@ -389,8 +389,7 @@ class EasyBudgetApp(MDApp):
                 return
             confirm_sheet(
                 "Restore this backup?",
-                f"{name + ': ' if name else ''}{db.describe_backup(data)}. "
-                "Everything currently in the app is replaced.",
+                restore_message(db.describe_backup(data), name),
                 "Restore", lambda: self._restore(data), danger=True)
 
         open_text(_loaded)

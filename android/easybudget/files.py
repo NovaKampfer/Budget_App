@@ -12,6 +12,7 @@ from pathlib import Path
 from kivy.clock import mainthread
 
 from .android_utils import IS_ANDROID
+from .formatting import file_label
 
 BACKUP_GLOB = "EasyBudget-backup*.json"
 _REQUEST_SAVE = 7301
@@ -147,6 +148,29 @@ def open_text(on_loaded) -> None:
         except Exception as exc:
             on_loaded(None, None, str(exc))
             return
-        on_loaded("\n".join(lines), uri.getLastPathSegment(), None)
+        on_loaded("\n".join(lines), file_label(_display_name(uri)), None)
 
     _start_picker(intent, _REQUEST_OPEN, handler)
+
+
+def _display_name(uri):
+    """The picked file's name as the file picker shows it (e.g. 'backup.json').
+
+    Asks the provider for OpenableColumns.DISPLAY_NAME. If that fails, falls back
+    to the last part of the URI, which file_label() then tidies up.
+    """
+    try:
+        cursor = _activity().getContentResolver().query(uri, None, None, None, None)
+        if cursor is not None:
+            try:
+                if cursor.moveToFirst():
+                    index = cursor.getColumnIndex("_display_name")
+                    if index >= 0:
+                        name = cursor.getString(index)
+                        if name:
+                            return name
+            finally:
+                cursor.close()
+    except Exception:
+        pass
+    return uri.getLastPathSegment()

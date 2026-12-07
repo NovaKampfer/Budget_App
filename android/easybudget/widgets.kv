@@ -566,7 +566,11 @@
         id: subtitle
         color: app.pal.text_muted
         size_hint_y: None
-        height: dp(22) if self.text else 0
+        # Wrap instead of cutting off with "...": confirm sheets put their
+        # warning here ("This can't be undone.", "Everything ... is replaced.").
+        shorten: False
+        text_size: self.width, None
+        height: max(dp(22), self.texture_size[1]) if self.text else 0
         padding: dp(4), 0
     DirectionLockScrollView:
         id: scroll
