@@ -562,14 +562,19 @@
         size_hint_y: None
         height: dp(32) if self.text else 0
         padding: dp(4), 0
-    Text:
+    # A plain Label, not Text: it wraps onto as many lines as it needs, where
+    # Text is one line cut off with "..." (its text_size: self.size rule would
+    # override a wrapping text_size). Confirm sheets put their warning here
+    # ("This can't be undone.", "Everything ... is replaced.").
+    Label:
         id: subtitle
         color: app.pal.text_muted
-        size_hint_y: None
-        # Wrap instead of cutting off with "...": confirm sheets put their
-        # warning here ("This can't be undone.", "Everything ... is replaced.").
-        shorten: False
+        font_name: "Roboto"
+        font_size: "14sp"
+        halign: "left"
+        valign: "top"
         text_size: self.width, None
+        size_hint_y: None
         height: max(dp(22), self.texture_size[1]) if self.text else 0
         padding: dp(4), 0
     DirectionLockScrollView:
