@@ -113,9 +113,24 @@ Esc acts as the phone's Back button.
 
 ## Tests
 
+39 unit tests for the data layer, money formatting and the sample data. They
+need only Python, not Kivy:
+
 ```bash
 cd android
-python -m unittest discover -s tests -v
+python -m unittest -v
+```
+
+## Sample data
+
+`tools/sample_backup.py` writes a backup file full of made-up entries (three
+profiles, paychecks, bills, one-off expenses) around today's date. Copy it to a
+phone or emulator and use **Settings → Import data** to demo the app or take
+screenshots without touching real finances:
+
+```bash
+cd android
+python tools/sample_backup.py --out EasyBudget-sample-backup.json
 ```
 
 ## Project layout
@@ -135,7 +150,9 @@ android/
 │   ├── database.py         # SQLite storage + recurring transactions
 │   ├── formatting.py       # money formatting / parsing, repeat intervals
 │   └── android_utils.py    # status bar color, system dark mode (no-ops on desktop)
-└── tests/                  # unit tests for the data layer
+├── tools/
+│   └── sample_backup.py    # made-up demo data as an importable backup file
+└── tests/                  # unit tests (run: python -m unittest)
 ```
 
 ## Notes

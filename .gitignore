@@ -17,3 +17,12 @@ android/bin/
 *.apk
 *.aab
 *.keystore
+*.jks
+keystore.properties
+
+# Secrets
+.env
+.env.*
+
+# Sample data written by android/tools/sample_backup.py
+EasyBudget-sample-backup.json
